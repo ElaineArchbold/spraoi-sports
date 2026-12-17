@@ -71,7 +71,15 @@ form?.addEventListener('submit', async event => {
     status.textContent = 'Thanks — your information request has been sent.';
   } catch (error) {
     status.className = 'form-status error';
-    status.textContent = error.message || 'Something went wrong. Please try again.';
+    status.textContent = 'Your request was not sent. Please ';
+    const values = Object.fromEntries(new FormData(form).entries());
+    const subject = 'Spraoi Sports walkthrough request — ' + (values.club || '');
+    const body = ['Name: ' + (values.name || ''), 'Club: ' + (values.club || ''), 'Email: ' + (values.email || ''), 'Interest: ' + (values.interest || '')].join('\n');
+    const link = document.createElement('a');
+    link.href = 'mailto:info@spraoisports.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    link.textContent = 'send your details by email';
+    link.style.textDecoration = 'underline';
+    status.append(link, ' instead.');
   } finally {
     button.disabled = false;
   }

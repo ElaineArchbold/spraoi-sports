@@ -17,12 +17,12 @@ export default async function handler(req, res) {
   }
 
   if (!process.env.RESEND_API_KEY || !process.env.CONTACT_EMAIL || !process.env.FROM_EMAIL) {
-    return res.status(500).json({ error: 'The contact form has not been configured on Vercel yet.' });
+    return res.status(503).json({ error: 'Online submission is temporarily unavailable. Please contact info@spraoisports.com.' });
   }
 
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: process.env.FROM_EMAIL,
       to: process.env.CONTACT_EMAIL,
       replyTo: clean(email),
@@ -37,6 +37,7 @@ export default async function handler(req, res) {
         clean(message) || 'Walkthrough requested via the Spraoi Sports website.'
       ].join('\n')
     });
+    if (error) throw new Error(error.message || 'Email provider rejected the request.');
     return res.status(200).json({ ok: true });
   } catch (error) {
     console.error('Contact form email error:', error);
